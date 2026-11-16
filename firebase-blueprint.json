@@ -1,0 +1,66 @@
+{
+  "entities": {
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Korisnički napredak, spremljena pitanja, naučena pitanja, bilješke i statistika kvizova za prijavljene korisnike.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Authentication UID vlasnika napretka.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bookmarkedIds": {
+          "type": "array",
+          "description": "Popis ID-jeva pitanja označenih za ponavljanje (najviše 500)."
+        },
+        "learnedIds": {
+          "type": "array",
+          "description": "Popis ID-jeva naučenih pitanja (najviše 500)."
+        },
+        "notes": {
+          "type": "object",
+          "description": "Mapa osobnih bilješki korisnika po ID-ju pitanja."
+        },
+        "stats": {
+          "type": "object",
+          "description": "Agregirana statistika kvizova i XP bodovi."
+        },
+        "recentHistory": {
+          "type": "array",
+          "description": "Zadnjih 50 završenih kvizova."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Vrijeme kreiranja zapisa (serverTimestamp)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Vrijeme zadnjeg ažuriranja zapisa (serverTimestamp)."
+        }
+      },
+      "required": [
+        "uid",
+        "bookmarkedIds",
+        "learnedIds",
+        "notes",
+        "stats",
+        "recentHistory",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProgress"
+      },
+      "description": "Privatni dokument napretka i statistike za svakog pojedinog prijavljenog korisnika."
+    }
+  }
+}

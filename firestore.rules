@@ -1,0 +1,138 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidStats(stats) {
+      return stats is map
+        && stats.keys().hasAll([
+          'xp',
+          'quizzesCompleted',
+          'totalQuestionsAnswered',
+          'totalCorrect',
+          'bestScorePercent',
+          'longestStreak'
+        ])
+        && stats.keys().hasOnly([
+          'xp',
+          'quizzesCompleted',
+          'totalQuestionsAnswered',
+          'totalCorrect',
+          'bestScorePercent',
+          'longestStreak'
+        ])
+        && stats.xp is int && stats.xp >= 0 && stats.xp <= 10000000
+        && stats.quizzesCompleted is int && stats.quizzesCompleted >= 0 && stats.quizzesCompleted <= 1000000
+        && stats.totalQuestionsAnswered is int && stats.totalQuestionsAnswered >= 0 && stats.totalQuestionsAnswered <= 10000000
+        && stats.totalCorrect is int && stats.totalCorrect >= 0 && stats.totalCorrect <= 10000000
+        && stats.bestScorePercent is int && stats.bestScorePercent >= 0 && stats.bestScorePercent <= 100
+        && stats.longestStreak is int && stats.longestStreak >= 0 && stats.longestStreak <= 10000;
+    }
+
+    function isValidUserProgress(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'bookmarkedIds',
+          'learnedIds',
+          'notes',
+          'stats',
+          'recentHistory',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'bookmarkedIds',
+          'learnedIds',
+          'notes',
+          'stats',
+          'recentHistory',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.bookmarkedIds is list
+        && data.bookmarkedIds.size() <= 500
+        && (data.bookmarkedIds.size() == 0 || data.bookmarkedIds[0] is int)
+        && data.learnedIds is list
+        && data.learnedIds.size() <= 500
+        && (data.learnedIds.size() == 0 || data.learnedIds[0] is int)
+        && data.notes is map
+        && data.notes.size() <= 500
+        && isValidStats(data.stats)
+        && data.recentHistory is list
+        && data.recentHistory.size() <= 50
+        && (data.recentHistory.size() == 0 || data.recentHistory[0] is map)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidUserProgress(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidUserProgress(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['bookmarkedIds', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['learnedIds', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['notes', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['stats', 'recentHistory', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['learnedIds', 'stats', 'recentHistory', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'bookmarkedIds',
+            'learnedIds',
+            'notes',
+            'stats',
+            'recentHistory',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isValidId(userId) && isVerifiedUser() && isOwner(userId);
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Ispitna Skripta - Pružni Poslovođa",
+  "description": "Neslužbena pripomoć za polaganje ispita za pomoćnika nadzornika pruga (pružni poslovođa). Napomena: Ovo nije službena skripta, već edukativna pripomoć za lakšu pripremu i vježbanje.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

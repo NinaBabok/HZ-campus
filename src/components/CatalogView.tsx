@@ -120,10 +120,11 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
         {/* Row 1: Part Toggle & Quick Switches */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
           {/* Part Selection Pills */}
-          <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl w-fit">
+          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl w-fit">
             <button
+              type="button"
               onClick={() => setSelectedPart('all')}
-              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+              className={`min-h-[36px] px-3 py-1.5 text-xs font-bold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
                 selectedPart === 'all'
                   ? 'bg-slate-900 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
@@ -132,24 +133,26 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
               Sva pitanja (458)
             </button>
             <button
+              type="button"
               onClick={() => setSelectedPart(1)}
-              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+              className={`min-h-[36px] px-3 py-1.5 text-xs font-bold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
                 selectedPart === 1
-                  ? 'bg-blue-600 text-white shadow-xs'
+                  ? 'bg-slate-900 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              DIO 1 (40 – 247)
+              Dio 1 (40–247)
             </button>
             <button
+              type="button"
               onClick={() => setSelectedPart(2)}
-              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+              className={`min-h-[36px] px-3 py-1.5 text-xs font-bold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
                 selectedPart === 2
-                  ? 'bg-amber-600 text-white shadow-xs'
+                  ? 'bg-slate-900 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              DIO 2 (248 – 497)
+              Dio 2 (248–497)
             </button>
           </div>
 
@@ -218,9 +221,9 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
         {/* Row 2: Category Selector */}
         <div className="pt-3">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-              <Tag className="w-3.5 h-3.5" />
-              <span>Područja i teme:</span>
+            <span className="text-xs font-bold text-slate-600 flex items-center gap-1.5">
+              <Tag className="w-3.5 h-3.5 text-slate-400" />
+              <span>Područja i teme</span>
             </span>
 
             {(selectedCategory !== 'all' || selectedPart !== 'all' || onlyPP || hideLearned || !!searchQuery) && (

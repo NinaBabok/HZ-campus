@@ -38,6 +38,7 @@ import {
   getRankForXp 
 } from './utils/gamification';
 import { 
+  AlertTriangle,
   Bookmark, 
   FileDown,
   Train
@@ -294,6 +295,16 @@ export default function App() {
         onOpenPdfModal={() => setIsPdfModalOpen(true)}
       />
 
+      {/* Non-sticky exam disclaimer banner */}
+      <div className="no-print bg-amber-50/90 border-b border-amber-200 text-amber-950">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-2 text-xs leading-snug">
+          <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
+          <p>
+            <span className="font-semibold">Napomena:</span> Ovo nije službena skripta, to je samo pripomoć za polaganje ispita za pomoćnika nadzornika.
+          </p>
+        </div>
+      </div>
+
       {/* Main Content Area */}
       <main className="flex-1 no-print">
         {activeTab === 'catalog' && (
@@ -364,7 +375,7 @@ export default function App() {
                 </p>
                 <button
                   onClick={() => setActiveTab('catalog')}
-                  className="mt-4 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow cursor-pointer"
+                  className="mt-4 min-h-[44px] px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow cursor-pointer"
                 >
                   Otvori cijelu skriptu
                 </button>
@@ -404,6 +415,7 @@ export default function App() {
             onMarkLearned={handleMarkLearned}
             onToggleBookmark={handleToggleBookmark}
             bookmarkedIds={bookmarkedIds}
+            learnedIds={learnedIds}
             initialCategory={quizInitialCategory}
             isAuthenticated={isAuthenticated}
             userStats={progressStats}
@@ -449,8 +461,8 @@ export default function App() {
             </div>
 
             <div>
-              <h4 className="text-white font-semibold text-xs uppercase tracking-wider mb-2">
-                Ključni Pravilnici i Upute
+              <h4 className="text-white font-semibold text-xs mb-2">
+                Ključni pravilnici i upute
               </h4>
               <ul className="space-y-1 text-slate-400 text-xs">
                 <li>• Signalni i Prometni pravilnik (RH-314, RH-315)</li>
@@ -462,7 +474,7 @@ export default function App() {
             </div>
 
             <div>
-              <h4 className="text-white font-semibold text-xs uppercase tracking-wider mb-2">
+              <h4 className="text-white font-semibold text-xs mb-2">
                 Funkcije za učenje i pripremu
               </h4>
               <ul className="space-y-1 text-slate-400 text-xs">
@@ -474,35 +486,23 @@ export default function App() {
             </div>
           </div>
 
-          <div className="pt-4 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 gap-3">
-            <div className="flex items-center gap-2 text-slate-400">
-              <span className="font-semibold text-amber-400">Važna napomena:</span>
+          <div className="pt-4 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-3">
+            <div className="flex items-center gap-2">
+              <span className="font-semibold text-amber-400">Napomena:</span>
               <span>Ovo nije službena skripta, to je samo pripomoć za polaganje ispita za pomoćnika nadzornika.</span>
             </div>
             <div className="flex items-center gap-3 shrink-0">
               <button 
                 onClick={() => setIsPdfModalOpen(true)}
-                className="hover:text-amber-400 underline cursor-pointer text-slate-400 flex items-center gap-1.5"
+                className="min-h-[40px] px-2 hover:text-amber-400 underline cursor-pointer text-slate-300 inline-flex items-center gap-1.5"
               >
-                <FileDown className="w-3.5 h-3.5 text-amber-500" />
+                <FileDown className="w-4 h-4 text-amber-500" />
                 <span>Preuzmi PDF skriptu</span>
               </button>
             </div>
           </div>
         </div>
       </footer>
-
-      {/* Floating Action Button for PDF (Quick access across all tabs with 0 mobile header clutter) */}
-      <button
-        onClick={() => setIsPdfModalOpen(true)}
-        title="Preuzmi PDF skriptu"
-        aria-label="Preuzmi PDF"
-        className="fixed bottom-5 right-5 z-40 flex items-center gap-2 px-3.5 py-2.5 sm:px-4 sm:py-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-xs sm:text-sm rounded-full shadow-xl shadow-amber-500/30 hover:scale-105 active:scale-95 transition-all cursor-pointer no-print"
-      >
-        <FileDown className="w-4 h-4" />
-        <span className="hidden sm:inline">Preuzmi PDF</span>
-        <span className="sm:hidden font-bold">PDF</span>
-      </button>
 
       {/* Dedicated Print View Component (hidden on screen, visible on print) */}
       <PrintView questions={allQuestions} />

@@ -9,7 +9,8 @@ import {
   ExternalLink,
   CheckCircle2,
   FileCheck2,
-  AlertCircle
+  AlertCircle,
+  AlertTriangle
 } from 'lucide-react';
 import { Question } from '../types';
 import { generateQuestionsPdf, GeneratedPdfResult } from '../utils/pdfGenerator';
@@ -62,12 +63,6 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
     }
   };
 
-  const handleOpenPreview = () => {
-    if (generatedResult?.blobUrl) {
-      window.open(generatedResult.blobUrl, '_blank');
-    }
-  };
-
   const handleBrowserPrint = () => {
     onClose();
     setTimeout(() => {
@@ -94,14 +89,15 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
         {/* Close button */}
         <button
           onClick={onClose}
-          className="absolute right-5 top-5 p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-full cursor-pointer transition-colors"
+          aria-label="Zatvori prozor"
+          className="min-h-[40px] min-w-[40px] flex items-center justify-center absolute right-4 top-4 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-full cursor-pointer transition-colors"
           title="Zatvori"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Header */}
-        <div className="flex items-center gap-3 mb-6">
+        <div className="flex items-center gap-3 mb-6 pr-10">
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-bold shadow-md shadow-amber-500/20 shrink-0">
             <FileDown className="w-6 h-6" />
           </div>
@@ -110,35 +106,33 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
               <h3 className="text-xl font-bold text-slate-900 leading-tight">
                 Preuzmi PDF Skriptu
               </h3>
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">
-                <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                UTF-8 (č, ć, ž, š, đ)
-              </span>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Generiranje PDF dokumenta s potpunom podrškom za hrvatske znakove
+              UTF-8 podrška za hrvatske dijakritičke znakove (č, ć, ž, š, đ)
             </p>
           </div>
         </div>
 
         {/* Disclaimer / Napomena */}
-        <div className="mb-4 p-2.5 rounded-xl bg-amber-50 border border-amber-200/80 text-[11px] text-amber-900 leading-snug flex items-start sm:items-center gap-2">
-          <span className="font-bold text-amber-800 shrink-0">⚠️ Napomena:</span>
-          <span>Ovo nije službena skripta, već neslužbena pripomoć za polaganje ispita za pomoćnika nadzornika.</span>
+        <div className="mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200/80 text-xs text-amber-950 leading-snug flex items-start gap-2">
+          <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+          <span>
+            <strong>Napomena:</strong> Ovo nije službena skripta, to je samo pripomoć za polaganje ispita za pomoćnika nadzornika.
+          </span>
         </div>
 
         {/* Settings options */}
         <div className="space-y-4 text-sm">
           {/* Opseg / Dio */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">
               Opseg ispitnih pitanja:
             </label>
             <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => { setPartFilter('all'); setGeneratedResult(null); }}
-                className={`py-2 px-3 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
+                className={`min-h-[40px] py-2 px-3 text-xs font-bold rounded-xl border transition-all cursor-pointer tabular-nums ${
                   partFilter === 'all'
                     ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
                     : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
@@ -149,7 +143,7 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
               <button
                 type="button"
                 onClick={() => { setPartFilter(1); setGeneratedResult(null); }}
-                className={`py-2 px-3 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
+                className={`min-h-[40px] py-2 px-3 text-xs font-bold rounded-xl border transition-all cursor-pointer tabular-nums ${
                   partFilter === 1
                     ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
                     : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
@@ -160,7 +154,7 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
               <button
                 type="button"
                 onClick={() => { setPartFilter(2); setGeneratedResult(null); }}
-                className={`py-2 px-3 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
+                className={`min-h-[40px] py-2 px-3 text-xs font-bold rounded-xl border transition-all cursor-pointer tabular-nums ${
                   partFilter === 2
                     ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
                     : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
@@ -173,14 +167,14 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
 
           {/* Službeni odgovori vs Ispitni list */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">
               Format ispisa:
             </label>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => { setIncludeAnswers(true); setGeneratedResult(null); }}
-                className={`p-3 text-left rounded-xl border transition-all cursor-pointer ${
+                className={`min-h-[44px] p-3 text-left rounded-xl border transition-all cursor-pointer ${
                   includeAnswers
                     ? 'bg-amber-50/90 border-amber-400 text-amber-950 font-bold shadow-xs'
                     : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
@@ -192,7 +186,7 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
               <button
                 type="button"
                 onClick={() => { setIncludeAnswers(false); setGeneratedResult(null); }}
-                className={`p-3 text-left rounded-xl border transition-all cursor-pointer ${
+                className={`min-h-[44px] p-3 text-left rounded-xl border transition-all cursor-pointer ${
                   !includeAnswers
                     ? 'bg-amber-50/90 border-amber-400 text-amber-950 font-bold shadow-xs'
                     : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
@@ -206,14 +200,14 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
 
           {/* Veličina pisma */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">
               Veličina pisma:
             </label>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => { setFontSize('normal'); setGeneratedResult(null); }}
-                className={`py-2 px-3 text-xs font-semibold rounded-xl border transition-all cursor-pointer ${
+                className={`min-h-[40px] py-2 px-3 text-xs font-semibold rounded-xl border transition-all cursor-pointer ${
                   fontSize === 'normal'
                     ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
                     : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
@@ -224,7 +218,7 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
               <button
                 type="button"
                 onClick={() => { setFontSize('compact'); setGeneratedResult(null); }}
-                className={`py-2 px-3 text-xs font-semibold rounded-xl border transition-all cursor-pointer ${
+                className={`min-h-[40px] py-2 px-3 text-xs font-semibold rounded-xl border transition-all cursor-pointer ${
                   fontSize === 'compact'
                     ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
                     : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
@@ -265,23 +259,24 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
             <p className="text-[11px] text-emerald-700 mb-3">
               Preuzimanje je automatski pokrenuto. Ako se datoteka nije preuzela, upotrijebite gumbe ispod:
             </p>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <a
                 href={generatedResult.blobUrl}
                 download={generatedResult.filename}
-                className="inline-flex items-center gap-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 px-3 rounded-lg shadow-xs transition-colors cursor-pointer"
+                className="min-h-[40px] inline-flex items-center gap-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 px-3 rounded-lg shadow-xs transition-colors cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Ponovno spremi PDF</span>
               </a>
-              <button
-                type="button"
-                onClick={handleOpenPreview}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold bg-white hover:bg-emerald-100/60 text-emerald-800 border border-emerald-300 py-1.5 px-3 rounded-lg transition-colors cursor-pointer"
+              <a
+                href={generatedResult.blobUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[40px] inline-flex items-center gap-1.5 text-xs font-semibold bg-white hover:bg-emerald-100/60 text-emerald-800 border border-emerald-300 py-1.5 px-3 rounded-lg transition-colors cursor-pointer"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span>Otvori u novoj kartici</span>
-              </button>
+              </a>
             </div>
           </div>
         )}
@@ -300,7 +295,7 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
           <button
             onClick={handleDownloadPdf}
             disabled={isGenerating}
-            className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/25 active:scale-98 transition-all cursor-pointer disabled:opacity-50"
+            className="min-h-[44px] w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/25 active:scale-98 transition-all cursor-pointer disabled:opacity-50"
           >
             {isGenerating ? (
               <span>Generiram PDF ({generationProgress}%)...</span>
@@ -315,7 +310,7 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
           {/* Native Print / Save As PDF */}
           <button
             onClick={handleBrowserPrint}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs transition-colors cursor-pointer"
+            className="min-h-[44px] w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs transition-colors cursor-pointer"
           >
             <Printer className="w-4 h-4 text-slate-600" />
             <span>Ispiši putem preglednika (Ctrl+P / Spremi kao PDF)</span>
@@ -324,7 +319,7 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
           {/* Copy All Text */}
           <button
             onClick={handleCopyAllText}
-            className="w-full flex items-center justify-center gap-2 py-2 px-4 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs transition-colors cursor-pointer"
+            className="min-h-[40px] w-full flex items-center justify-center gap-2 py-2 px-4 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs transition-colors cursor-pointer"
           >
             {copiedText ? (
               <>

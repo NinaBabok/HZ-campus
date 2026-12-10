@@ -10,6 +10,16 @@ export interface QuizQuestionItem {
   fullOfficialAnswer: string;
 }
 
+// Fisher-Yates unbiased shuffle
+function shuffleArray<T>(items: T[]): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
 // Clean letter prefixes like "a) ", "b) ", "c) ", "d) " or quotes so multiple choice doesn't have duplicate letters
 export function cleanAnswerText(raw: string): string {
   if (!raw) return '';
@@ -19,6 +29,10 @@ export function cleanAnswerText(raw: string): string {
   // Remove starting/ending quotes if wrapped in » « or " "
   text = text.replace(/^[»"“](.*)[«"”]$/, '$1');
   return text.trim();
+}
+
+function normalizeForCompare(text: string): string {
+  return cleanAnswerText(text).replace(/\s+/g, ' ').trim().toLowerCase();
 }
 
 // Extract official letter prefix if present (e.g. "c) Polazak" -> "C")
@@ -33,7 +47,7 @@ export function getOfficialLetter(raw: string): 'A' | 'B' | 'C' | 'D' | null {
 
 // Well-known railway signal answers for high-quality fallback distractors
 const SIGNAL_DISTRACTORS = [
-  '»Stoj«',
+  'Stoj',
   'Polazak',
   'Spremno za polazak',
   'Priprema za polazak',
@@ -98,21 +112,29 @@ const YES_NO_DISTRACTORS = [
 
 export function buildQuizItem(q: Question, allQuestions: Question[]): QuizQuestionItem {
   const cleanAnswer = cleanAnswerText(q.answer);
+  const lower = normalizeForCompare(cleanAnswer);
 
-  // Pool of candidate distractors from same category first
   const sameCategoryQuestions = allQuestions.filter(item => item.id !== q.id && item.category === q.category);
   const otherQuestions = allQuestions.filter(item => item.id !== q.id && item.category !== q.category);
 
   const candidatePool: string[] = [];
+  const seenNormalized = new Set<string>([lower]);
 
-  // Check if it's a simple yes/no
-  const lower = cleanAnswer.toLowerCase();
+  const addCandidate = (rawCandidate: string) => {
+    const cleaned = cleanAnswerText(rawCandidate);
+    const norm = normalizeForCompare(cleaned);
+    if (!cleaned || !norm || seenNormalized.has(norm)) return;
+    seenNormalized.add(norm);
+    candidatePool.push(cleaned);
+  };
+
+  // Simple Yes/No questions
   if (lower === 'da' || lower === 'ne') {
-    const distractors = YES_NO_DISTRACTORS.filter(d => d.toLowerCase() !== lower);
+    const distractors = YES_NO_DISTRACTORS.filter(d => normalizeForCompare(d) !== lower);
     const officialLetter = getOfficialLetter(q.answer);
     let targetIndex = officialLetter ? ['A', 'B', 'C', 'D'].indexOf(officialLetter) : Math.floor(Math.random() * 4);
     if (targetIndex < 0 || targetIndex > 3) targetIndex = 0;
-    
+
     const options: string[] = new Array(4);
     options[targetIndex] = cleanAnswer;
     let distIdx = 0;
@@ -133,64 +155,60 @@ export function buildQuizItem(q: Question, allQuestions: Question[]): QuizQuesti
     };
   }
 
-  // Check if signal distractor fits
+  // Signal distractors when relevant
   const isSignal = q.category === 'Signalizacija i signali' || q.question.toLowerCase().includes('signal');
   if (isSignal) {
-    const validSignalDistractors = SIGNAL_DISTRACTORS.filter(d => {
-      const cd = cleanAnswerText(d).toLowerCase();
-      return cd !== lower && !cd.includes(lower) && !lower.includes(cd);
-    });
-    candidatePool.push(...validSignalDistractors);
-  }
-
-  // Check if speed distractor fits
-  if (/\b\d+\s*km\/h\b/i.test(cleanAnswer)) {
-    const validSpeeds = NUMERIC_SPEED_DISTRACTORS.filter(d => d.toLowerCase() !== lower);
-    candidatePool.push(...validSpeeds);
-  }
-
-  // Check if distance distractor fits
-  if (/\b\d+(\s*,\s*\d+)?\s*m\b/i.test(cleanAnswer) && !cleanAnswer.includes('mm') && cleanAnswer.length < 25) {
-    const validDist = DISTANCE_DISTRACTORS.filter(d => d.toLowerCase() !== lower);
-    candidatePool.push(...validDist);
-  }
-
-  // Add answers from same category
-  const shuffledSameCategory = [...sameCategoryQuestions].sort(() => 0.5 - Math.random());
-  for (const item of shuffledSameCategory) {
-    const cand = cleanAnswerText(item.answer);
-    if (cand && cand.toLowerCase() !== lower && !candidatePool.includes(cand)) {
-      // Prefer answers of similar length
-      if (Math.abs(cand.length - cleanAnswer.length) < 120) {
-        candidatePool.push(cand);
+    for (const d of SIGNAL_DISTRACTORS) {
+      const cd = normalizeForCompare(d);
+      if (cd !== lower && !cd.includes(lower) && !lower.includes(cd)) {
+        addCandidate(d);
       }
     }
-    if (candidatePool.length >= 8) break;
   }
 
-  // Add answers from other questions if still needed
-  if (candidatePool.length < 4) {
-    const shuffledOthers = [...otherQuestions].sort(() => 0.5 - Math.random());
-    for (const item of shuffledOthers) {
-      const cand = cleanAnswerText(item.answer);
-      if (cand && cand.toLowerCase() !== lower && !candidatePool.includes(cand)) {
-        candidatePool.push(cand);
-      }
+  // Speed distractors when answer contains km/h
+  if (/\b\d+\s*km\/h\b/i.test(cleanAnswer) && cleanAnswer.length < 40) {
+    for (const d of NUMERIC_SPEED_DISTRACTORS) {
+      addCandidate(d);
+    }
+  }
+
+  // Distance distractors when answer is short meter value
+  if (/\b\d+(\s*,\s*\d+)?\s*m\b/i.test(cleanAnswer) && !cleanAnswer.includes('mm') && cleanAnswer.length < 25) {
+    for (const d of DISTANCE_DISTRACTORS) {
+      addCandidate(d);
+    }
+  }
+
+  // Add answers from same category of similar length
+  const shuffledSameCategory = shuffleArray(sameCategoryQuestions);
+  for (const item of shuffledSameCategory) {
+    const cand = cleanAnswerText(item.answer);
+    if (cand && Math.abs(cand.length - cleanAnswer.length) < 120) {
+      addCandidate(cand);
+    }
+    if (candidatePool.length >= 10) break;
+  }
+
+  // Fallback to same category without strict length filter
+  if (candidatePool.length < 3) {
+    for (const item of shuffledSameCategory) {
+      addCandidate(item.answer);
       if (candidatePool.length >= 6) break;
     }
   }
 
-  // Pick 3 unique distractors
-  const chosenDistractors: string[] = [];
-  const shuffledCandidates = candidatePool.sort(() => 0.5 - Math.random());
-  for (const dist of shuffledCandidates) {
-    if (!chosenDistractors.includes(dist) && dist.toLowerCase() !== lower) {
-      chosenDistractors.push(dist);
+  // Fallback to other categories if still needed
+  if (candidatePool.length < 3) {
+    const shuffledOthers = shuffleArray(otherQuestions);
+    for (const item of shuffledOthers) {
+      addCandidate(item.answer);
+      if (candidatePool.length >= 6) break;
     }
-    if (chosenDistractors.length === 3) break;
   }
 
-  // If still fewer than 3, add generic plausible railway rules
+  const chosenDistractors = shuffleArray(candidatePool).slice(0, 3);
+
   const genericFallbacks = [
     'Samo uz izričito pismeno odobrenje prometnika vlakova',
     'Zabranjeno je bez prethodnog mjerenja geometrije kolosijeka',
@@ -199,14 +217,14 @@ export function buildQuizItem(q: Question, allQuestions: Question[]): QuizQuesti
   ];
   for (const fallback of genericFallbacks) {
     if (chosenDistractors.length >= 3) break;
-    if (fallback.toLowerCase() !== lower && !chosenDistractors.includes(fallback)) {
+    const norm = normalizeForCompare(fallback);
+    if (!seenNormalized.has(norm)) {
+      seenNormalized.add(norm);
       chosenDistractors.push(fallback);
     }
   }
 
-  // Determine option placement:
-  // If the question has an official letter in the catalog (e.g. "c) ..."),
-  // place it at that exact letter slot: A = 0, B = 1, C = 2, D = 3.
+  // Place answer at official letter slot if catalog explicitly includes a)/b)/c)/d), otherwise randomize
   const officialLetter = getOfficialLetter(q.answer);
   let targetIndex: number;
   if (officialLetter) {
@@ -229,21 +247,19 @@ export function buildQuizItem(q: Question, allQuestions: Question[]): QuizQuesti
     }
   }
 
-  const correctIndex = targetIndex;
-
   return {
     id: q.id,
     question: q,
     cleanQuestion: q.question,
     options,
-    correctIndex,
+    correctIndex: targetIndex,
     cleanCorrectAnswer: cleanAnswer,
     fullOfficialAnswer: q.answer
   };
 }
 
 export function buildQuizSet(questions: Question[], allQuestions: Question[], count: number): QuizQuestionItem[] {
-  const shuffled = [...questions].sort(() => 0.5 - Math.random());
+  const shuffled = shuffleArray(questions);
   const selected = shuffled.slice(0, Math.min(count, shuffled.length));
   return selected.map(q => buildQuizItem(q, allQuestions));
 }

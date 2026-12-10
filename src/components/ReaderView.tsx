@@ -74,12 +74,6 @@ export const ReaderView: React.FC<ReaderViewProps> = ({
     }
   };
 
-  const handleOpenPreview = () => {
-    if (generatedResult?.blobUrl) {
-      window.open(generatedResult.blobUrl, '_blank');
-    }
-  };
-
   const handleCopyFullText = () => {
     let text = `# KATALOG ISPITNIH PITANJA I ODGOVORA\n`;
     text += `### Radno mjesto: Pomoćnik voditelja nadzorne grupe / Pružni poslovođa\n\n`;
@@ -110,18 +104,14 @@ export const ReaderView: React.FC<ReaderViewProps> = ({
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-bold uppercase tracking-wider mb-3">
-              <FileDown className="w-3.5 h-3.5" />
-              <span>Preuzimanje skripte & PDF format</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            <p className="text-xs font-semibold text-amber-400 mb-2">
+              Preuzimanje skripte i PDF format
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white text-balance">
               Pripomoć za ispit s odgovorima
             </h2>
             <p className="mt-2 text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
               Ovdje možete preuzeti kompletnu skriptu u PDF formatu za ispis ili spremanje na uređaj s potpunom podrškom za hrvatske dijakritičke znakove.
-              <span className="block mt-2 text-amber-300/95 text-xs sm:text-sm font-medium">
-                ⚠️ Napomena: Ovo nije službena skripta, već neslužbena pripomoć za polaganje ispita za pomoćnika nadzornika.
-              </span>
             </p>
           </div>
 
@@ -130,7 +120,7 @@ export const ReaderView: React.FC<ReaderViewProps> = ({
             <button
               onClick={handleDownloadPdf}
               disabled={isGenerating}
-              className="flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/25 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+              className="min-h-[44px] flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/25 active:scale-95 transition-all cursor-pointer disabled:opacity-50 whitespace-nowrap"
             >
               <FileDown className="w-4 h-4" />
               <span>{isGenerating ? `Generiranje (${generationProgress}%)...` : 'Preuzmi PDF Skriptu'}</span>
@@ -138,7 +128,7 @@ export const ReaderView: React.FC<ReaderViewProps> = ({
 
             <button
               onClick={() => window.print()}
-              className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs border border-slate-700 active:scale-95 transition-all cursor-pointer"
+              className="min-h-[44px] flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs border border-slate-700 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
             >
               <Printer className="w-4 h-4 text-slate-300" />
               <span>Ispiši / Spremi kroz preglednik</span>
@@ -146,7 +136,7 @@ export const ReaderView: React.FC<ReaderViewProps> = ({
 
             <button
               onClick={handleCopyFullText}
-              className="flex items-center justify-center gap-2 px-5 py-2 rounded-2xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 hover:text-white font-medium text-xs transition-colors cursor-pointer"
+              className="min-h-[44px] flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 hover:text-white font-medium text-xs transition-colors cursor-pointer whitespace-nowrap"
             >
               {copiedAll ? (
                 <>
@@ -176,8 +166,8 @@ export const ReaderView: React.FC<ReaderViewProps> = ({
               Odaberite opseg i izgled dokumenta prije preuzimanja
             </p>
           </div>
-          <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full">
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
             UTF-8 font (č, ć, ž, š, đ)
           </span>
         </div>
@@ -185,14 +175,14 @@ export const ReaderView: React.FC<ReaderViewProps> = ({
         <div className="space-y-6">
           {/* Opseg / Dio */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+            <label className="block text-xs font-bold text-slate-700 mb-2">
               1. Opseg ispitnih pitanja:
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <button
                 type="button"
                 onClick={() => { setPartFilter('all'); setGeneratedResult(null); }}
-                className={`p-3 text-left rounded-2xl border transition-all cursor-pointer ${
+                className={`min-h-[44px] p-3 text-left rounded-2xl border transition-all cursor-pointer tabular-nums ${
                   partFilter === 'all'
                     ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
                     : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
@@ -207,7 +197,7 @@ export const ReaderView: React.FC<ReaderViewProps> = ({
               <button
                 type="button"
                 onClick={() => { setPartFilter(1); setGeneratedResult(null); }}
-                className={`p-3 text-left rounded-2xl border transition-all cursor-pointer ${
+                className={`min-h-[44px] p-3 text-left rounded-2xl border transition-all cursor-pointer tabular-nums ${
                   partFilter === 1
                     ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
                     : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
@@ -222,7 +212,7 @@ export const ReaderView: React.FC<ReaderViewProps> = ({
               <button
                 type="button"
                 onClick={() => { setPartFilter(2); setGeneratedResult(null); }}
-                className={`p-3 text-left rounded-2xl border transition-all cursor-pointer ${
+                className={`min-h-[44px] p-3 text-left rounded-2xl border transition-all cursor-pointer tabular-nums ${
                   partFilter === 2
                     ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
                     : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
@@ -239,14 +229,14 @@ export const ReaderView: React.FC<ReaderViewProps> = ({
           {/* Sadržaj odgovora & Format */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+              <label className="block text-xs font-bold text-slate-700 mb-2">
                 2. Prikaz odgovora:
               </label>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => { setIncludeAnswers(true); setGeneratedResult(null); }}
-                  className={`py-2.5 px-3 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
+                  className={`min-h-[44px] py-2.5 px-3 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
                     includeAnswers
                       ? 'bg-amber-500 text-slate-950 border-amber-500 shadow-sm'
                       : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
@@ -257,7 +247,7 @@ export const ReaderView: React.FC<ReaderViewProps> = ({
                 <button
                   type="button"
                   onClick={() => { setIncludeAnswers(false); setGeneratedResult(null); }}
-                  className={`py-2.5 px-3 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
+                  className={`min-h-[44px] py-2.5 px-3 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
                     !includeAnswers
                       ? 'bg-amber-500 text-slate-950 border-amber-500 shadow-sm'
                       : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
@@ -269,14 +259,14 @@ export const ReaderView: React.FC<ReaderViewProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+              <label className="block text-xs font-bold text-slate-700 mb-2">
                 3. Veličina fonta i razmaka:
               </label>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => { setFontSize('normal'); setGeneratedResult(null); }}
-                  className={`py-2.5 px-3 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
+                  className={`min-h-[44px] py-2.5 px-3 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
                     fontSize === 'normal'
                       ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
                       : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
@@ -287,7 +277,7 @@ export const ReaderView: React.FC<ReaderViewProps> = ({
                 <button
                   type="button"
                   onClick={() => { setFontSize('compact'); setGeneratedResult(null); }}
-                  className={`py-2.5 px-3 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
+                  className={`min-h-[44px] py-2.5 px-3 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
                     fontSize === 'compact'
                       ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
                       : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
@@ -342,18 +332,19 @@ export const ReaderView: React.FC<ReaderViewProps> = ({
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleOpenPreview}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 text-xs font-bold cursor-pointer transition-colors"
+                <a
+                  href={generatedResult.blobUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 text-xs font-bold cursor-pointer transition-colors"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>Otvori pregled</span>
-                </button>
+                </a>
                 <a
                   href={generatedResult.blobUrl}
                   download={generatedResult.filename}
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 text-xs font-bold cursor-pointer transition-colors"
+                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-700 text-white hover:bg-emerald-800 text-xs font-bold cursor-pointer transition-colors"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Ponovno preuzmi</span>
@@ -368,7 +359,7 @@ export const ReaderView: React.FC<ReaderViewProps> = ({
               type="button"
               onClick={handleDownloadPdf}
               disabled={isGenerating}
-              className="w-full flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-extrabold text-sm shadow-md transition-all cursor-pointer disabled:opacity-50"
+              className="min-h-[48px] w-full flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-extrabold text-sm shadow-md transition-all cursor-pointer disabled:opacity-50"
             >
               <FileDown className="w-5 h-5 text-amber-400" />
               <span>
